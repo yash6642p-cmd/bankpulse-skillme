@@ -1,5 +1,8 @@
+
 package com.student;
 
+import java.util.ArrayList;
+import java.util.List;
 
 public class Account {
 
@@ -7,13 +10,23 @@ public class Account {
     private String holderName;
     private double balance;
 
+    private List<Transaction> transactions;
+
     public Account(String accountNumber, String holderName) {
         this.accountNumber = accountNumber;
         this.holderName = holderName;
         this.balance = 0.0;
+        this.transactions = new ArrayList<>();
     }
 
-    // Getters
+    // Constructor for loading saved accounts
+    public Account(String accountNumber, String holderName, double balance) {
+        this.accountNumber = accountNumber;
+        this.holderName = holderName;
+        this.balance = balance;
+        this.transactions = new ArrayList<>();
+    }
+
     public String getAccountNumber() {
         return accountNumber;
     }
@@ -26,26 +39,34 @@ public class Account {
         return balance;
     }
 
-    // Deposit method
+    // Deposit money
     public boolean deposit(double amount) {
 
-        if (amount <= 0 || !Double.isFinite(amount)) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             System.out.println("Invalid deposit amount!");
+            return false;
+        }
+
+        if (!Double.isFinite(balance + amount)) {
+            System.out.println("Amount is too large!");
             return false;
         }
 
         balance += amount;
 
-        System.out.println("Amount deposited successfully!");
+        transactions.add(new Transaction(
+                Transaction.Type.DEPOSIT, amount));
+
+        System.out.println("Deposit successful!");
         System.out.println("Updated Balance: " + balance);
 
         return true;
     }
 
-    // Withdraw method
+    // Withdraw money
     public boolean withdraw(double amount) {
 
-        if (amount <= 0 || !Double.isFinite(amount)) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             System.out.println("Invalid withdrawal amount!");
             return false;
         }
@@ -57,13 +78,35 @@ public class Account {
 
         balance -= amount;
 
+        transactions.add(new Transaction(
+                Transaction.Type.WITHDRAWAL, amount));
+
         System.out.println("Withdrawal successful!");
         System.out.println("Remaining Balance: " + balance);
 
         return true;
     }
 
-    // Display account details
+    // Print transaction history
+    public void printStatement() {
+
+        System.out.println("\n===== ACCOUNT STATEMENT =====");
+        System.out.println("Account Number: " + accountNumber);
+        System.out.println("Holder Name: " + holderName);
+        System.out.println("Current Balance: " + balance);
+
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions found.");
+            return;
+        }
+
+        System.out.println("\nTransaction History:");
+
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+    }
+
     public void displayAccount() {
 
         System.out.println("Account Number: " + accountNumber);
@@ -71,4 +114,3 @@ public class Account {
         System.out.println("Balance: " + balance);
     }
 }
-
